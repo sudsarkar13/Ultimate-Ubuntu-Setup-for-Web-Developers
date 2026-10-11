@@ -208,7 +208,15 @@ echo "Installing the wallpapers..."
 run ./install-wallpapers.sh -s "$WALLPAPER_SIZE"
 echo
 echo "Registering the wallpapers in GNOME Settings > Appearance..."
+# install-gnome-backgrounds.sh never creates this folder; if it is missing the first
+# XML gets copied to this path as a plain file and every later run fails
+PROPERTIES_DIR="$HOME/.local/share/gnome-background-properties"
+[ -f "$PROPERTIES_DIR" ] && rm -f "$PROPERTIES_DIR"
+mkdir -p "$PROPERTIES_DIR"
 run ./install-gnome-backgrounds.sh -s "$WALLPAPER_SIZE"
+# It also leaves the folder placeholder unfilled in the Nord wallpaper list
+[ -f "$PROPERTIES_DIR/Mojave-nord.xml" ] && \
+    sed -i "s|@BACKGROUNDDIR@|$HOME/.local/share/backgrounds|g" "$PROPERTIES_DIR/Mojave-nord.xml"
 echo
 echo "Wallpaper installation complete."
 echo
@@ -282,7 +290,10 @@ Run every command as your normal user unless it starts with "sudo".
 10. Install the icons: "sudo ./install.sh -b -t all" and then "./install.sh -b -t all".
 11. Go to ~/MacOS-Theme/WhiteSur-wallpapers by "cd ../WhiteSur-wallpapers" using terminal.
 12. Install the wallpapers: "./install-wallpapers.sh -s 4k"
-13. Register the wallpapers in GNOME Settings > Appearance: "./install-gnome-backgrounds.sh -s 4k"
+13. Register the wallpapers in GNOME Settings > Appearance:
+    mkdir -p ~/.local/share/gnome-background-properties   (the script does not create this folder itself)
+    ./install-gnome-backgrounds.sh -s 4k
+    sed -i "s|@BACKGROUNDDIR@|$HOME/.local/share/backgrounds|g" ~/.local/share/gnome-background-properties/Mojave-nord.xml
 14. Go to ~/MacOS-Theme/WhiteSur-cursors by "cd ../WhiteSur-cursors" using terminal.
 15. Install the cursor theme: "sudo ./install.sh" and then "./install.sh".
 16. Apply the theme settings:
